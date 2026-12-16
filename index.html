@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>32 STUDIO | Streetwear</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f7f7f5;color:#111}
+header{background:#111;color:white;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+header button{background:white;color:black;border:0;padding:10px 14px;cursor:pointer}
+.hero{background:#171717;color:white;padding:75px 7%;min-height:330px;display:flex;flex-direction:column;justify-content:center}
+.hero small{letter-spacing:4px;color:#bbb}
+.hero h1{font-size:clamp(40px,9vw,75px);margin:18px 0;line-height:1}
+.hero p{color:#ccc;margin-bottom:22px}
+.shopbtn{background:white;color:black;border:0;padding:14px 25px;width:max-content;font-weight:bold;cursor:pointer}
+section{padding:45px 5%}
+.section-title{font-size:27px;margin-bottom:22px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}
+.filters button{padding:10px 16px;border:1px solid #222;background:white;cursor:pointer}
+.filters button.active{background:#111;color:white}
+input{padding:13px;border:1px solid #ccc;width:100%;margin-bottom:20px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.card{background:white;padding-bottom:15px}
+.card img{width:100%;height:220px;object-fit:cover;background:#ddd}
+.card h3,.card p,.card button{margin:10px 12px}
+.card h3{font-size:15px}
+.card p{color:#666}
+.card button{padding:10px;background:#111;color:white;border:0;cursor:pointer}
+.about{background:#e8e8e5;text-align:center}
+.about p{max-width:550px;margin:15px auto;line-height:1.7}
+#cart{display:none;background:white;padding:20px;position:fixed;right:0;top:0;height:100%;width:min(360px,90%);z-index:10;box-shadow:0 0 20px #777;overflow:auto}
+#cart button{padding:9px;margin:6px;cursor:pointer}
+footer{background:#111;color:white;padding:35px 5%;text-align:center;line-height:2}
+footer a{color:white}
+@media(min-width:700px){
+.products{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card img{height:290px}
+.hero{min-height:450px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">32 STUDIO.</div>
+<button onclick="showCart()">CART (<span id="count">0</span>)</button>
+</header>
+
+<div class="hero">
+<small>NEW STREETWEAR COLLECTION</small>
+<h1>WEAR YOUR<br>IDENTITY.</h1>
+<p>Not just clothing. It's an attitude.</p>
+<button class="shopbtn" onclick="document.getElementById('shop').scrollIntoView()">SHOP NOW →</button>
+</div>
+
+<section id="shop">
+<h2 class="section-title">EXPLORE COLLECTION</h2>
+<input id="search" placeholder="Search your style..." oninput="render()">
+<div class="filters">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Men',this)">Men</button>
+<button onclick="filter('Women',this)">Women</button>
+<button onclick="filter('Unisex',this)">Unisex</button>
+</div>
+<div class="products" id="products"></div>
+</section>
+
+<section class="about">
+<h2>ABOUT 32 STUDIO</h2>
+<p>We believe fashion is more than what you wear. It's your identity, your confidence and your culture. Discover streetwear made for everyday expression.</p>
+<strong>WEAR YOUR IDENTITY.</strong>
+</section>
+
+<div id="cart">
+<button onclick="hideCart()">← Continue shopping</button>
+<h2>Your Cart</h2>
+<div id="cartitems"></div>
+<h3 id="total">Total: ₹0</h3>
+<button onclick="checkout()">Checkout (Demo)</button>
+</div>
+
+<footer>
+<h2>32 STUDIO.</h2>
+<p>Streetwear for everyone.</p>
+<p>Men | Women | Unisex</p>
+<p>© 2026 32 STUDIO. All rights reserved.</p>
+</footer>
+
+<script>
+const products=[
+{id:1,name:"Classic Oversized Tee",price:799,cat:"Men",img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600"},
+{id:2,name:"Urban Black Hoodie",price:1499,cat:"Unisex",img:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600"},
+{id:3,name:"Streetwear Outfit",price:1199,cat:"Women",img:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600"},
+{id:4,name:"Minimal White Tee",price:699,cat:"Unisex",img:"https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?w=600"},
+{id:5,name:"Urban Casual Style",price:1299,cat:"Men",img:"https://images.unsplash.com/photo-1523398002811-999ca8dec234?w=600"},
+{id:6,name:"Modern Fashion Look",price:999,cat:"Women",img:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=600"},
+{id:7,name:"Street Style Jacket",price:1799,cat:"Men",img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600"},
+{id:8,name:"Everyday Streetwear",price:899,cat:"Women",img:"https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?w=600"}
+];
+let category="All";
+let cart=[];
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=products.filter(p=>(category==="All"||p.cat===category)&&(p.name.toLowerCase().includes(q)));
+document.getElementById("products").innerHTML=list.map(p=>`
+<div class="card">
+<img src="${p.img}" alt="${p.name}" loading="lazy">
+<h3>${p.name}</h3>
+<p>₹${p.price}</p>
+<button onclick="add(${p.id})">ADD TO CART +</button>
+</div>`).join("")||"No products found.";
+}
+function filter(c,b){
+category=c;
+document.querySelectorAll(".filters button").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+render();
+}
+function add(id){
+let item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({...products.find(x=>x.id===id),qty:1});
+updateCart();
+}
+function updateCart(){
+document.getElementById("count").textContent=cart.reduce((s,x)=>s+x.qty,0);
+document.getElementById("cartitems").innerHTML=cart.map(x=>`
+<p>${x.name} × ${x.qty} — ₹${x.price*x.qty}
+<button onclick="removeItem(${x.id})">Remove</button></p>`).join("")||"Your cart is empty.";
+document.getElementById("total").textContent="Total: ₹"+cart.reduce((s,x)=>s+x.price*x.qty,0);
+}
+function removeItem(id){
+cart=cart.filter(x=>x.id!==id);
+updateCart();
+}
+function showCart(){
+document.getElementById("cart").style.display="block";
+}
+function hideCart(){
+document.getElementById("cart").style.display="none";
+}
+function checkout(){
+alert("This is a demo store. Real checkout and payments are not enabled yet.");
+}
+render();
+updateCart();
+</script>
+</body>
+</html>
